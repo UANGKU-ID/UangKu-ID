@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UangKu — Bonus Harian</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --accent1:#16a085; --accent2:#2ece71; --bg:#f3faf6; --card:#fff;
+  --muted:#777; --shadow:0 2px 8px rgba(0,0,0,.06);
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);padding-top:70px;font-family:inherit;color:#333;}
+.topbar{
+  position:fixed;top:0;left:0;width:100%;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.06);z-index:2200;
+}
+.logo{height:34px;}
+.container{max-width:900px;margin:18px auto;padding:0 18px;}
+.card{background:var(--card);padding:16px 18px;border-radius:12px;box-shadow:var(--shadow);margin-bottom:12px;}
+.card h4{margin:0 0 6px;font-size:16px;color:var(--accent1);}
+.card p{margin:0 0 6px;font-size:14px;color:var(--muted);}
+.bonus-amount{font-weight:700;color:#16a085;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <i class="fa-solid fa-arrow-left" onclick="history.back()" style="cursor:pointer;font-size:20px;"></i>
+  <span>Bonus Harian</span>
+  <img src="logo.png" alt="Logo" class="logo">
+</div>
+
+<div class="container">
+  <div class="card">
+    <h4>Bonus 1</h4>
+    <p>Undang 5 teman menggunakan kode unik</p>
+    <p class="bonus-amount">IDR 25.000</p>
+  </div>
+  <div class="card">
+    <h4>Bonus 2</h4>
+    <p>Deposit minimal 50.000</p>
+    <p class="bonus-amount">IDR 75.000</p>
+  </div>
+  <div class="card">
+    <h4>Bonus 3</h4>
+    <p>Beli minimal 2 produk investasi</p>
+    <p class="bonus-amount">IDR 50.000</p>
+  </div>
+  <div class="card">
+    <h4>Bonus 4</h4>
+    <p>Beli minimal estimasi 1 bulan</p>
+    <p class="bonus-amount">IDR 125.000</p>
+  </div>
+  <div class="card">
+    <h4>Bonus 5</h4>
+    <p>Withdraw 5×</p>
+    <p class="bonus-amount">IDR 150.000</p>
+  </div>
+</div>
+
+</body>
+</html>

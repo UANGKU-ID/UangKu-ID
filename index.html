@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar — UangKu</title>
+
+<!-- Font Awesome v6 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+  --accent1:#2ecc71;
+  --accent2:#16a085;
+  font-family:"Inter","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(180deg,#eafaf1 0%,#f3faf6 100%);
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;
+  padding:30px;
+}
+.card{
+  background:#fff;padding:20px;border-radius:14px;
+  max-width:420px;width:100%;
+  box-shadow:0 8px 24px rgba(10,30,20,.06);
+}
+.card h1{margin:0 0 8px;font-size:20px}
+.row{margin-bottom:12px;position:relative}
+.row label{display:block;font-size:13px;margin-bottom:4px;color:#123}
+.row input{
+  width:100%;padding:12px 40px 12px 12px;border-radius:8px;
+  border:1px solid #e0eee5;background:#fbfffc;font-size:14px;
+}
+.row input:focus{border-color:var(--accent2);outline:none}
+.eye{
+  position:absolute;right:12px;top:36px;cursor:pointer;
+  font-size:16px;color:#888;
+}
+.code-row{display:flex;gap:8px;align-items:flex-end}
+.btn{
+  width:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  border:none;color:#fff;padding:12px;border-radius:10px;font-weight:600;cursor:pointer;
+}
+.error{color:#b00020;font-size:13px;min-height:16px;text-align:center}
+
+/* link bawah */
+.footer-link{
+  margin-top:12px;font-size:14px;text-align:center;color:#333;
+}
+.footer-link a{color:var(--accent2);text-decoration:none;font-weight:600;}
+.footer-link a:hover{text-decoration:underline}
+
+/* popup */
+#popup{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.3);display:none;align-items:center;justify-content:center;z-index:999;
+}
+.popup-box{
+  background:#fff;border-radius:14px;padding:30px;min-width:200px;text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.15);
+  animation:scale .3s ease;
+}
+@keyframes scale{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.loader{
+  border:4px solid #f3f3f3;border-top:4px solid var(--accent1);
+  border-radius:50%;width:40px;height:40px;margin:0 auto;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.checkmark{
+  width:40px;height:40px;border-radius:50%;background:var(--accent1);
+  display:flex;align-items:center;justify-content:center;margin:0 auto;
+}
+.checkmark::after{content:"✔";color:#fff;font-size:20px;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Daftar Akun UangKu</h1>
+    <form id="form">
+      <div class="row">
+        <label for="username">Username</label>
+        <input id="username" name="username" required placeholder="Nama pengguna">
+      </div>
+      <div class="row">
+        <label for="password">Kata Sandi</label>
+        <input id="password" name="password" type="password" required minlength="6">
+        <i class="fa-solid fa-eye eye" onclick="togglePass('password',this)"></i>
+      </div>
+      <div class="row">
+        <label for="confirm">Ulangi Kata Sandi</label>
+        <input id="confirm" name="confirm" type="password" required minlength="6">
+        <i class="fa-solid fa-eye eye" onclick="togglePass('confirm',this)"></i>
+      </div>
+      <div class="row">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required>
+      </div>
+      <div class="row">
+        <label for="phone">No Telepon</label>
+        <input id="phone" name="phone" type="tel" pattern="[\d\+\-\s]+">
+      </div>
+      <div class="row code-row">
+        <div style="flex:1">
+          <label for="vcode">Kode Verifikasi</label>
+          <input id="vcode" readonly>
+        </div>
+        <button type="button" onclick="regen()" style="padding:10px;border:1px solid #ccc;border-radius:8px;cursor:pointer;background:#fff;">↻</button>
+      </div>
+      <p id="error" class="error"></p>
+      <button type="submit" class="btn">Daftar</button>
+    </form>
+    <div class="footer-link">
+      Sudah memiliki akun? <a href="masuk.html">Klik di sini</a>
+    </div>
+  </div>
+
+  <!-- popup -->
+  <div id="popup">
+    <div class="popup-box">
+      <div class="loader" id="loader"></div>
+      <div class="checkmark" id="check" style="display:none"></div>
+      <p id="poptext" style="margin-top:10px;font-size:14px;color:#333">Memproses...</p>
+    </div>
+  </div>
+
+<script>
+function togglePass(id,icon){
+  const input=document.getElementById(id);
+  if(input.type==='password'){
+    input.type='text';
+    icon.classList.remove('fa-eye');
+    icon.classList.add('fa-eye-slash');
+  }else{
+    input.type='password';
+    icon.classList.remove('fa-eye-slash');
+    icon.classList.add('fa-eye');
+  }
+}
+function genCode(len=6){
+  const chars='abcdefghijklmnopqrstuvwxyz0123456789';
+  let s='';for(let i=0;i<len;i++)s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+const vcode=document.getElementById('vcode');
+function regen(){vcode.value=genCode();}
+regen();
+
+const form=document.getElementById('form');
+const error=document.getElementById('error');
+
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  const username=form.username.value.trim();
+  const password=form.password.value;
+  const confirm=form.confirm.value;
+  const email=form.email.value.trim();
+  const phone=form.phone.value.trim();
+
+  if(username.length<3){return showErr('Username minimal 3 karakter');}
+  if(password.length<6){return showErr('Kata sandi minimal 6 karakter');}
+  if(password!==confirm){return showErr('Ulangi kata sandi tidak sama');}
+  if(!email){return showErr('Email wajib diisi');}
+
+  showPopup();
+
+  // simpan ke array
+  const user={username,password,email,phone,vcode:vcode.value,created_at:new Date().toISOString()};
+  const key='uangku_users_v1';
+  const prev=JSON.parse(localStorage.getItem(key)||'[]');
+  prev.push(user);
+  localStorage.setItem(key,JSON.stringify(prev));
+
+  // simpan username terakhir
+  localStorage.setItem('username', username);
+
+  setTimeout(()=>{
+    document.getElementById('loader').style.display='none';
+    document.getElementById('check').style.display='flex';
+    document.getElementById('poptext').textContent='Berhasil!';
+  },1000);
+  setTimeout(()=>{window.location.href='ui.html';},1700);
+});
+
+function showErr(msg){error.textContent=msg;setTimeout(()=>error.textContent='',4000);}
+function showPopup(){
+  document.getElementById('popup').style.display='flex';
+  document.getElementById('loader').style.display='block';
+  document.getElementById('check').style.display='none';
+  document.getElementById('poptext').textContent='Memproses...';
+}
+</script>
+</body>
+</html>

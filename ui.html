@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>UangKu — UI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --accent1:#16a085; --accent2:#2ece71; --bg:#f3faf6; --card:#fff;
+  --muted:#777; --shadow: 0 2px 8px rgba(0,0,0,.06);
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);}
+
+/* Topbar */
+.topbar{position:fixed;top:0;left:0;width:100%;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;z-index:2200;box-shadow:0 2px 6px rgba(0,0,0,.06);}
+.hamburger{font-size:24px;cursor:pointer}
+.logo{height:34px}
+
+/* Overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s ease;z-index:2100;}
+.overlay.show{opacity:1;visibility:visible}
+
+/* Sidebar */
+.sidebar{position:fixed;top:0;left:0;height:100%;width:260px;background:var(--card);box-shadow:2px 0 12px rgba(0,0,0,.12);transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.9,.2,1);z-index:2200;overflow:auto;padding:20px 14px;}
+.sidebar.active{transform:translateX(0)}
+.close-btn{position:absolute;right:12px;top:12px;font-size:22px;cursor:pointer;color:#333;}
+.sidebar h3{color:var(--accent1);margin:6px 0 18px 4px;font-size:18px}
+.sidebar .menu{list-style:none;padding:0;margin:0}
+.sidebar .menu li{margin-bottom:10px}
+.sidebar .menu a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;color:#333;text-decoration:none;transition:background .12s,color .12s;}
+.sidebar .menu a i{width:22px;text-align:center}
+.sidebar .menu a:hover{background:var(--accent1);color:#fff}
+
+/* User bar */
+.user-bar{margin-top:70px;width:100%;background:var(--card);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);}
+.user-left{display:flex;align-items:center;gap:12px}
+.user-left img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid var(--accent1)}
+.hi{font-size:16px;font-weight:600;color:#222}
+.user-right{display:flex;align-items:center;gap:20px}
+.saldo-box{display:flex;flex-direction:column;align-items:center;padding-right:18px;border-right:1px solid #eee;min-width:110px;}
+.saldo-label{font-size:12px;color:var(--muted)}
+.saldo-amount{font-size:15px;font-weight:700;color:#222}
+.saldo-eye{margin-top:6px;cursor:pointer;color:var(--accent1)}
+.level-box{display:flex;flex-direction:column;align-items:center;padding-left:18px}
+.level-label{font-size:12px;color:var(--muted)}
+.level-value{font-size:15px;font-weight:700;color:var(--accent1);text-decoration:none}
+
+/* Tombol Deposit & Withdraw */
+.actions-bar{display:flex;gap:10px;padding:10px 18px;background:var(--card);box-shadow:var(--shadow);}
+.action-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:none;border-radius:8px;background:var(--accent1);color:#fff;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .2s;}
+.action-btn:hover{background:var(--accent2);}
+.action-btn i{font-size:16px;}
+
+/* Produk horizontal scroll */
+.produk-scroll{display:flex;overflow-x:auto;gap:12px;padding:14px;scroll-behavior:smooth;}
+.produk-scroll::-webkit-scrollbar{height:8px;}
+.produk-scroll::-webkit-scrollbar-thumb{background:var(--accent1);border-radius:4px;}
+.produk-box{flex:0 0 200px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;}
+.produk-box img{width:100%;height:120px;object-fit:cover;}
+.produk-info{padding:10px;display:flex;flex-direction:column;gap:6px;}
+.produk-info h4{margin:0;font-size:15px;color:#222;}
+.produk-info p{margin:0;font-size:13px;color:var(--muted);}
+.produk-info .harga{font-weight:700;color:var(--accent1);}
+.invest-btn{margin-top:6px;padding:8px;border:none;border-radius:8px;background:var(--accent1);color:#fff;font-weight:600;cursor:pointer;transition:background .2s;}
+.invest-btn:hover{background:var(--accent2);}
+
+/* Popup Saldo Tidak Cukupi */
+#popupSaldo{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:3000;}
+#popupSaldo .popup-content{background:#fff;padding:20px 24px;border-radius:12px;max-width:300px;width:80%;position:relative;text-align:center;}
+#popupSaldo .close-popup{position:absolute;right:10px;top:8px;font-size:22px;cursor:pointer;color:#333;}
+#popupSaldo .popup-content h3{margin:0 0 8px;font-size:17px}
+#popupSaldo .popup-content p{margin:0;color:var(--muted);}
+.loading{border:4px solid #f3f3f3;border-top:4px solid var(--accent1);border-radius:50%;width:36px;height:36px;animation:spin 0.8s linear infinite;margin:0 auto 10px;}
+@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+/* Bottom Navigation Bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 56px;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2));
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: 0 -2px 8px rgba(0,0,0,.1);
+  z-index: 2200;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.bottom-nav a {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  color: #fff; /* teks putih supaya kontras */
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: color .2s;
+}
+
+.bottom-nav a i {
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+
+.bottom-nav a:hover,
+.bottom-nav a.active {
+  color: #fff; /* tetap putih saat hover */
+}
+.bonus-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  padding: 12px 16px;
+  margin: 10px 18px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.bonus-img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.bonus-text {
+  flex: 1;
+  font-size: 14px;
+  font-weight:600;
+  color: var(--accent1);
+}
+
+.bonus-btn {
+  padding: 8px 12px;
+  border:none;
+  border-radius:8px;
+  background: var(--accent1);
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+  transition: background .2s;
+}
+.bonus-btn:hover { background: var(--accent2); }
+</style>
+
+
+</head>
+<body>
+
+<div class="topbar">
+  <i class="fa-solid fa-bars hamburger" id="openSidebar"></i>
+  <img src="logo.png" alt="Logo" class="logo">
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <i class="fa-solid fa-xmark close-btn" id="closeSidebar"></i>
+  <h3>Menu</h3>
+  <ul class="menu">
+    <li><a href="ui.html"><i class="fa-solid fa-house"></i> Beranda</a></li>
+    <li><a href="profile.html"><i class="fa-solid fa-user"></i> Profil</a></li>
+    <li><a href="riwayat.html"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</a></li>
+    <li><a href="bonus.html"><i class="fa-solid fa-gift"></i> Bonus Harian</a></li>
+    <li><a href="deposit.html"><i class="fa-solid fa-circle-arrow-down"></i> Deposit</a></li>
+    <li><a href="withdraw.html"><i class="fa-solid fa-circle-arrow-up"></i> Withdraw</a></li>
+    <li><hr style="border:none;border-top:1px solid #eee;margin:10px 0"></li>
+    <li><a href="masuk.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+  </ul>
+</aside>
+
+<div class="user-bar">
+  <div class="user-left">
+    <img src="avatar.jpg" alt="Avatar pengguna">
+    <div class="hi" id="hiUser">Hi, Pengguna!</div>
+  </div>
+  <div class="user-right">
+    <div class="saldo-box">
+      <div class="saldo-label">Saldo Utama</div>
+      <div class="saldo-amount" id="saldoText">Rp 0</div>
+      <i class="fa-solid fa-eye saldo-eye" id="toggleSaldo"></i>
+    </div>
+    <div class="level-box">
+      <div class="level-label">Level</div>
+      <a href="#" class="level-value">LEV 0</a>
+    </div>
+  </div>
+</div>
+
+<div class="actions-bar">
+  <a href="deposit.html" class="action-btn"><i class="fa-solid fa-circle-arrow-down"></i> Deposit</a>
+  <a href="withdraw.html" class="action-btn"><i class="fa-solid fa-circle-arrow-up"></i> Withdraw</a>
+</div>
+
+<div class="produk-scroll" id="produkScroll"></div>
+
+<div id="popupSaldo">
+  <div class="popup-content">
+    <div class="loading"></div>
+    <span class="close-popup" id="closePopup">&times;</span>
+    <h3>Saldo Anda Tidak Mencukupi</h3>
+    <p>Segera Deposit terlebih dahulu.</p>
+  </div>
+</div>
+
+<!-- Bonus Section -->
+<div class="bonus-section">
+  <img src="bonus.png" alt="Bonus" class="bonus-img">
+  <div class="bonus-text">Klik Untuk Mendapatkan banyak Bonus!</div>
+  <button class="bonus-btn" id="bonusBtn">Klik Disini</button>
+</div>
+
+
+<!-- Tambahkan di bawah Hi, Pengguna -->
+<div id="pendapatanContainer" style="margin-top:40px; display:flex; flex-direction:column; align-items:center; width:100%;">
+  <div id="pendapatanTitle" style="font-size:18px; font-weight:700; color:#16a085; margin-bottom:4px;">
+    Jumlah Pendapatan
+  </div>
+  <div id="pendapatanValue" style="font-size:26px; font-weight:700; color:#16a085; transition: color 0.3s;">
+    IDR 16.218.533
+  </div>
+</div>
+
+<script>
+// Pendapatan otomatis bertambah dengan efek smooth
+const pendapatanValueEl = document.getElementById('pendapatanValue');
+let pendapatan = 16218533; // awal 16.218.533
+const incrementSequence = [100000, 20000, 15000, 50000, 11000, 23000]; // tiap detik bertambah
+let incrementIndex = 0;
+
+function animatePendapatan(target) {
+  const duration = 6; // ms
+  const start = pendapatan;
+  const change = target - start;
+  const startTime = performance.now();
+
+  function update(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 0,5);
+    const current = Math.floor(start + change * progress);
+    pendapatanValueEl.textContent = `IDR ${current.toLocaleString()}`;
+
+    // Efek warna sebentar
+    pendapatanValueEl.style.color = progress < 1 ? '#2ecc71' : '#16a085';
+
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+setInterval(()=>{
+  const increment = incrementSequence[incrementIndex];
+  pendapatan += increment;
+  animatePendapatan(pendapatan);
+  incrementIndex = (incrementIndex + 1) % incrementSequence.length;
+}, 1000);
+</script>
+
+<!-- Kotak 6x2 -->
+<div id="kotakContainer" style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; width:90%; margin:20px auto;">
+  <div class="kotak">Deposit Cepat</div>
+  <div class="kotak">Penarikan Mudah</div>
+  <div class="kotak">Garansi 100%</div>
+  <div class="kotak">Aman & Terpercaya</div>
+  <div class="kotak">Cepat</div>
+  <div class="kotak">UangKu ID</div>
+</div>
+<h1>p</h1>
+<style>
+.kotak {
+  background: #fff;
+  padding: 14px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  font-weight: 600;
+  text-align: center;
+  color: #16a085;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+}
+.kotak:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 14px rgba(0,0,0,.15);
+}
+</style>
+
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav">
+  <a href="ui.html"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
+  <a href="riwayat.html"><i class="fa-solid fa-exchange-alt"></i><span>Transaksi</span></a>
+  <a href="produk.html"><i class="fa-solid fa-box"></i><span>Produk</span></a>
+  <a href="order.html"><i class="fa-solid fa-list-check"></i><span>Order</span></a>
+  <a href="profile.html"><i class="fa-solid fa-user"></i><span>Akun</span></a>
+</nav>
+
+<script>
+// helper
+function $(id){return document.getElementById(id);}
+
+// Ambil username dari localStorage daftar/masuk
+let username = localStorage.getItem('username') || 'Pengguna';
+$('hiUser').textContent = `Hi, ${username}!`;
+
+// Sidebar toggle
+const sidebar = $('sidebar');
+const overlay = $('overlay');
+$('openSidebar').onclick = ()=>{sidebar.classList.add('active'); overlay.classList.add('show');};
+$('closeSidebar').onclick = ()=>{sidebar.classList.remove('active'); overlay.classList.remove('show');};
+overlay.onclick = ()=>{sidebar.classList.remove('active'); overlay.classList.remove('show');};
+
+// Saldo toggle
+let saldoShown = true;
+const saldoText = $('saldoText');
+$('toggleSaldo').onclick = ()=>{saldoShown=!saldoShown; saldoText.textContent = saldoShown?'Rp 0':'***';};
+
+// Data 10 produk — bisa diubah manual
+const produkData = [
+    {nama:'Stabil 1', deskripsi:'20.000 Perhari Estimasi 3Hr', harga:30000},
+  {nama:'Stabil 2', deskripsi:'23.000 Perhari Estimasi 5Hr', harga:45000},
+  {nama:'Stabil 3', deskripsi:'29.000 Perhari Estimasi 7Hr', harga:50000},
+  {nama:'Stabil 4', deskripsi:'50.000 Perhari Estimasi 3Hr', harga:75000},
+  {nama:'Stabil 5', deskripsi:'50.000 Perhari Estimasi 2Hr', harga:80000},
+  {nama:'Stabil 6', deskripsi:'60.000 Perhari Estimasi 7Hr', harga:130000},
+  {nama:'Stabil 7', deskripsi:'75.000 Perhari Estimasi 7Hr', harga:150000},
+  {nama:'Stabil 8', deskripsi:'20.000 Perhari Estimasi 1Bln', harga:240000},
+  {nama:'Stabil 9', deskripsi:'50.000 Perhari Estimasi 20Hr', harga:500000},
+  {nama:'Stabil 10', deskripsi:'240.000 Perhari Estimasi 10Hr', harga:1050000}
+];
+
+// Bonus Button
+const bonusBtn = document.getElementById('bonusBtn');
+bonusBtn.addEventListener('click', ()=>{
+  bonusBtn.textContent = 'Sukses!';
+  bonusBtn.disabled = true; // supaya hanya bisa klik 1x per akun
+});
+
+// Render produk dengan gambar produk1.jpg ... produk10.jpg
+const produkScroll = $('produkScroll');
+produkData.forEach((p,index)=>{
+  const box = document.createElement('div');
+  box.className='produk-box';
+  box.innerHTML = `<img src="Produk.jpg" alt="${p.nama}">
+    <div class="produk-info">
+      <h4>${p.nama}</h4>
+      <p>${p.deskripsi}</p>
+      <div class="harga">Rp ${p.harga.toLocaleString()}</div>
+      <button class="invest-btn">Investasi</button>
+    </div>`;
+  produkScroll.appendChild(box);
+});
+
+// Popup Investasi
+const popupSaldo = $('popupSaldo');
+const closePopup = $('closePopup');
+produkScroll.addEventListener('click', e=>{
+  if(e.target.classList.contains('invest-btn')){
+    popupSaldo.style.display='flex';
+    popupSaldo.querySelector('.loading').style.display='block';
+    setTimeout(()=>{popupSaldo.querySelector('.loading').style.display='none';},700);
+  }
+});
+closePopup.onclick = ()=>{popupSaldo.style.display='none'; popupSaldo.querySelector('.loading').style.display='block';};
+popupSaldo.onclick = e=>{if(e.target===popupSaldo){popupSaldo.style.display='none'; popupSaldo.querySelector('.loading').style.display='block';}};
+
+// Kode unik 6 digit per akun
+let userCode = localStorage.getItem('userCode');
+if(!userCode){
+  userCode = Math.floor(100000 + Math.random() * 900000); // random 6 digit
+  localStorage.setItem('userCode', userCode);
+}
+
+// Tampilkan kode di bawah Hi, Pengguna
+const hiUser = $('hiUser');
+const codeEl = document.createElement('div');
+codeEl.style.fontSize = '10px';
+codeEl.style.color = 'Black';
+codeEl.style.marginTop = '4px';
+codeEl.textContent = `Kode Unik: ${userCode}`;
+hiUser.appendChild(codeEl);
+</script>
+</body>
+</html>

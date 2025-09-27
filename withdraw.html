@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Withdraw — UangKu</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--accent1:#16a085;--accent2:#2ece71;--bg:#f3faf6;--card:#fff;--muted:#777;--shadow:0 2px 8px rgba(0,0,0,.06);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);}
+/* Topbar */
+.topbar{position:fixed;top:0;left:0;width:100%;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;z-index:2200;box-shadow:0 2px 6px rgba(0,0,0,.06);}
+.logo{height:34px;}
+.hamburger{font-size:24px;cursor:pointer;}
+/* Sidebar */
+.sidebar{position:fixed;top:0;left:0;height:100%;width:260px;background:var(--card);box-shadow:2px 0 12px rgba(0,0,0,.12);transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.9,.2,1);z-index:2200;overflow:auto;padding:20px 14px;}
+.sidebar.active{transform:translateX(0);}
+.close-btn{position:absolute;right:12px;top:12px;font-size:22px;cursor:pointer;color:#333;}
+.sidebar h3{color:var(--accent1);margin:6px 0 18px 4px;font-size:18px;}
+.sidebar .menu{list-style:none;padding:0;margin:0;}
+.sidebar .menu li{margin-bottom:10px;}
+.sidebar .menu a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;color:#333;text-decoration:none;transition:background .12s,color .12s;}
+.sidebar .menu a i{width:22px;text-align:center;}
+.sidebar .menu a:hover{background:var(--accent1);color:#fff;}
+/* Withdraw Form */
+.withdraw-form{margin:90px 18px 80px 18px;background:#fff;padding:20px;border-radius:12px;box-shadow:var(--shadow);}
+.withdraw-form label{display:block;margin-bottom:6px;font-weight:600;color:#333;}
+.withdraw-form input, .withdraw-form select{width:100%;padding:8px 10px;margin-bottom:14px;border-radius:8px;border:1px solid #ccc;font-size:14px;}
+.withdraw-btn{width:100%;padding:10px;background:var(--accent1);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;transition:background .2s;}
+.withdraw-btn:hover{background:var(--accent2);}
+/* Popup */
+#popupStatus{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:3000;}
+#popupStatus .popup-content{background:#fff;padding:20px 24px;border-radius:12px;max-width:300px;width:80%;position:relative;text-align:center;}
+#popupStatus .close-popup{position:absolute;right:10px;top:8px;font-size:22px;cursor:pointer;color:#333;}
+.loading{border:4px solid #f3f3f3;border-top:4px solid var(--accent1);border-radius:50%;width:36px;height:36px;animation:spin 0.8s linear infinite;margin:0 auto 10px;}
+.success-icon{color:var(--accent2);font-size:36px;margin:10px 0;}
+.error-icon{color:red;font-size:36px;margin:10px 0;}
+@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<!-- Topbar & Sidebar -->
+<div class="topbar">
+  <i class="fa-solid fa-bars hamburger" id="openSidebar"></i>
+  <img src="logo.png" alt="Logo" class="logo">
+</div>
+<div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <i class="fa-solid fa-xmark close-btn" id="closeSidebar"></i>
+  <h3>Menu</h3>
+  <ul class="menu">
+    <li><a href="ui.html"><i class="fa-solid fa-house"></i> Beranda</a></li>
+    <li><a href="profile.html"><i class="fa-solid fa-user"></i> Profil</a></li>
+    <li><a href="riwayat.html"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</a></li>
+    <li><a href="bonus.html"><i class="fa-solid fa-gift"></i> Bonus Harian</a></li>
+    <li><a href="deposit.html"><i class="fa-solid fa-circle-arrow-down"></i> Deposit</a></li>
+    <li><a href="withdraw.html"><i class="fa-solid fa-circle-arrow-up"></i> Withdraw</a></li>
+    <li><hr style="border:none;border-top:1px solid #eee;margin:10px 0"></li>
+    <li><a href="masuk.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+  </ul>
+</aside>
+
+
+<!-- Form Withdraw -->
+<div class="withdraw-form">
+  <label>Saldo Penarikan (minimal Rp 30.000)</label>
+  <input type="number" id="withdrawAmount" placeholder="Masukkan jumlah">
+
+  <label>Pilih Bank / E-wallet</label>
+  <select id="bankSelect">
+    <option value="">Pilih</option>
+    <option value="bca">Bank BCA</option>
+    <option value="bri">Bank BRI</option>
+    <option value="bni">Bank BNI</option>
+    <option value="mandiri">Bank Mandiri</option>
+    <option value="dana">Dana</option>
+    <option value="ovo">OVO</option>
+  </select>
+
+  <label>Nama Rekening / E-wallet</label>
+  <input type="text" id="accountName" placeholder="Nama Pemilik">
+
+  <label>Nomor Rek / E-wallet</label>
+  <input type="text" id="accountNumber" placeholder="Nomor Rekening / E-wallet">
+
+  <button class="withdraw-btn" id="withdrawBtn">Penarikan</button>
+</div>
+
+<!-- Popup Status -->
+<div id="popupStatus">
+  <div class="popup-content">
+    <div class="loading"></div>
+    <span class="close-popup" id="closePopup">&times;</span>
+    <div class="status-icon"></div>
+    <h3 class="status-title"></h3>
+    <p class="status-text"></p>
+  </div>
+</div>
+
+<script>
+// helper
+function $(id){return document.getElementById(id);}
+
+// Sidebar toggle
+const sidebar = $('sidebar');
+const overlay = $('overlay');
+$('openSidebar').onclick = ()=>{sidebar.classList.add('active'); overlay.classList.add('show');};
+$('closeSidebar').onclick = ()=>{sidebar.classList.remove('active'); overlay.classList.remove('show');};
+overlay.onclick = ()=>{sidebar.classList.remove('active'); overlay.classList.remove('show');};
+
+// Saldo awal 0 → semua gagal
+let saldo = 0;
+let saldoShown = true;
+
+// Popup
+const popup = $('popupStatus');
+const statusIcon = popup.querySelector('.status-icon');
+const statusTitle = popup.querySelector('.status-title');
+const statusText = popup.querySelector('.status-text');
+const loading = popup.querySelector('.loading');
+$('closePopup').onclick = ()=>{popup.style.display='none'; loading.style.display='block';};
+
+$('withdrawBtn').onclick = ()=>{
+  const amount = parseInt($('withdrawAmount').value) || 0;
+  const bank = $('bankSelect').value;
+  const accName = $('accountName').value.trim();
+  const accNumber = $('accountNumber').value.trim();
+
+  popup.style.display='flex';
+  loading.style.display='block';
+  statusIcon.innerHTML='';
+
+  let valid = false;
+  let message = '';
+
+  if(amount < 30000) message = 'Minimal withdraw Rp 30.000';
+  else if(!bank) message='Pilih Bank / E-wallet';
+  else if(!accName) message='Isi Nama Rekening / E-wallet';
+  else if(!accNumber) message='Isi Nomor Rek / E-wallet';
+  else if(amount > saldo) message='Saldo tidak cukup';
+  else valid=true; // tapi saldo=0 → tetap gagal
+
+  setTimeout(()=>{
+    loading.style.display='none';
+    statusIcon.innerHTML='<i class="fa-solid fa-circle-xmark error-icon"></i>';
+    statusTitle.textContent='Gagal';
+    statusText.textContent = message || 'Saldo tidak cukup';
+
+    // Simpan transaksi di localStorage
+    const transactions = JSON.parse(localStorage.getItem('transactions')||'[]');
+    const now = new Date();
+    transactions.push({
+      date: now.toISOString(),
+      type:'withdraw',
+      amount:amount,
+      bank:bank,
+      accountName:accName,
+      accountNumber:accNumber,
+      status:'Gagal'
+    });
+    localStorage.setItem('transactions',JSON.stringify(transactions));
+  },700);
+};
+</script>
+</body>
+</html>

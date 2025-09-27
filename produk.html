@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Produk — UangKu</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --accent1:#16a085; --accent2:#2ece71; --bg:#f3faf6; --card:#fff;
+  --muted:#777; --shadow:0 2px 8px rgba(0,0,0,.06);
+  font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);}
+
+/* Topbar */
+.topbar{position:fixed;top:0;left:0;width:100%;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;z-index:2200;box-shadow:0 2px 6px rgba(0,0,0,.06);}
+.hamburger{font-size:24px;cursor:pointer;}
+.logo{height:34px;}
+
+/* Overlay & Sidebar */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s ease;z-index:2100;}
+.overlay.show{opacity:1;visibility:visible;}
+.sidebar{position:fixed;top:0;left:0;height:100%;width:260px;background:var(--card);box-shadow:2px 0 12px rgba(0,0,0,.12);transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.9,.2,1);z-index:2200;overflow:auto;padding:20px 14px;}
+.sidebar.active{transform:translateX(0);}
+.close-btn{position:absolute;right:12px;top:12px;font-size:22px;cursor:pointer;color:#333;}
+.sidebar h3{color:var(--accent1);margin:6px 0 18px 4px;font-size:18px;}
+.sidebar .menu{list-style:none;padding:0;margin:0;}
+.sidebar .menu li{margin-bottom:10px;}
+.sidebar .menu a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;color:#333;text-decoration:none;transition:background .12s,color .12s;}
+.sidebar .menu a i{width:22px;text-align:center;}
+.sidebar .menu a:hover{background:var(--accent1);color:#fff;}
+
+/* Grid Produk 3x3 */
+.container{margin-top:70px;padding:0 12px;}
+.section-title{font-weight:600;color:#16a085;margin:12px 0 8px 4px;font-size:16px;}
+.produk-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:20px;
+}
+.produk-box {
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 2px 6px rgba(0,0,0,.1);
+  padding:6px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+}
+.produk-box img {width:100%;border-radius:8px;margin-bottom:6px;}
+.produk-box .nama{font-weight:600;font-size:14px;margin-bottom:4px;}
+.produk-box .deskripsi{font-size:12px;color:var(--muted);margin-bottom:4px;}
+.produk-box .harga{font-weight:700;color:#16a085;font-size:13px;margin-bottom:6px;}
+.invest-btn{padding:6px;border:none;border-radius:8px;background:var(--accent1);color:#fff;font-weight:600;cursor:pointer;transition:background .2s;}
+.invest-btn:hover{background:var(--accent2);}
+
+/* Popup Saldo */
+#popupSaldo{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:3000;}
+#popupSaldo .popup-content{background:#fff;padding:20px 24px;border-radius:12px;max-width:300px;width:80%;position:relative;text-align:center;}
+#popupSaldo .close-popup{position:absolute;right:10px;top:8px;font-size:22px;cursor:pointer;color:#333;}
+#popupSaldo .popup-content h3{margin:0 0 8px;font-size:17px}
+#popupSaldo .popup-content p{margin:0;color:var(--muted);}
+.loading{border:4px solid #f3f3f3;border-top:4px solid var(--accent1);border-radius:50%;width:36px;height:36px;animation:spin 0.8s linear infinite;margin:0 auto 10px;}
+@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+
+/* Bottom Navigation Bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 56px;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2));
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: 0 -2px 8px rgba(0,0,0,.1);
+  z-index: 2200;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+.bottom-nav a {flex:1;text-align:center;text-decoration:none;color:#fff;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:color .2s;}
+.bottom-nav a i { font-size:18px; margin-bottom:2px; }
+.bottom-nav a:hover, .bottom-nav a.active { color:#fff; }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <i class="fa-solid fa-bars hamburger" id="openSidebar"></i>
+  <img src="logo.png" alt="Logo" class="logo">
+</div>
+
+<!-- Overlay & Sidebar -->
+<div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <i class="fa-solid fa-xmark close-btn" id="closeSidebar"></i>
+  <h3>Menu</h3>
+  <ul class="menu">
+    <li><a href="ui.html"><i class="fa-solid fa-house"></i> Beranda</a></li>
+    <li><a href="profile.html"><i class="fa-solid fa-user"></i> Profil</a></li>
+    <li><a href="riwayat.html"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</a></li>
+    <li><a href="bonus.html"><i class="fa-solid fa-gift"></i> Bonus Harian</a></li>
+    <li><a href="deposit.html"><i class="fa-solid fa-circle-arrow-down"></i> Deposit</a></li>
+    <li><a href="withdraw.html"><i class="fa-solid fa-circle-arrow-up"></i> Withdraw</a></li>
+    <li><hr style="border:none;border-top:1px solid #eee;margin:10px 0"></li>
+    <li><a href="masuk.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+  </ul>
+</aside>
+
+
+<div class="container">
+  <div class="section-title">Produk</div>
+  <div class="produk-grid">
+    <!-- 15 Produk -->
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 1">
+      <div class="nama">Produk 1</div>
+      <div class="deskripsi">30.000 Perhari Estimasi27Hr</div>
+      <div class="harga">Rp 1.050.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 2">
+      <div class="nama">Produk 2</div>
+      <div class="deskripsi">100.000 Perhari Estimasi 16Hr</div>
+      <div class="harga">Rp 1.220.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 3">
+      <div class="nama">Produk 3</div>
+      <div class="deskripsi">225.000 Perhari Estimasi 9Hr</div>
+      <div class="harga">Rp 2.025.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 4">
+      <div class="nama">Produk 4</div>
+      <div class="deskripsi">235.000 Perhari Estimasi 7Hr</div>
+      <div class="harga">Rp 2.85.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 5">
+      <div class="nama">Produk 5</div>
+      <div class="deskripsi">135.000 Perhari Estimasi 18Hr</div>
+      <div class="harga">Rp 2.150.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 6">
+      <div class="nama">Produk 6</div>
+      <div class="deskripsi">235.000 Perhari Estimasi 20Hr</div>
+      <div class="harga">Rp 2.650.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 7">
+      <div class="nama">Produk 7</div>
+      <div class="deskripsi">30.000 Perhari Estimasi 4Hr</div>
+      <div class="harga">Rp 35.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 8">
+      <div class="nama">Produk 8</div>
+      <div class="deskripsi">20.000 Perhari Estimasi 4Hr</div>
+      <div class="harga">Rp 50.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 9">
+      <div class="nama">Produk 9</div>
+      <div class="deskripsi">45.000 Perhari Estimasi 7Hr</div>
+      <div class="harga">Rp 80.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 10">
+      <div class="nama">Produk 10</div>
+      <div class="deskripsi">45.000 Perhari Estimasi 3Hr</div>
+      <div class="harga">Rp 100.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 11">
+      <div class="nama">Produk 11</div>
+      <div class="deskripsi">75.000 Perhari Estimasi 7Hr</div>
+      <div class="harga">Rp 130.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 12">
+      <div class="nama">Produk 12</div>
+      <div class="deskripsi">Deskripsi Produk 12</div>
+      <div class="harga">Rp 155.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 13">
+      <div class="nama">Produk 13</div>
+      <div class="deskripsi">10.000 Perhari Estimasi 1Bln</div>
+      <div class="harga">Rp 160.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 14">
+      <div class="nama">Produk 14</div>
+      <div class="deskripsi">55.000 Perhari Estimasi 14Hr</div>
+      <div class="harga">Rp 170.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+    <div class="produk-box">
+      <img src="produk.jpg" alt="Produk 15">
+      <div class="nama">Produk 15</div>
+      <div class="deskripsi">75.000 Perhari Estimasi 7Hr</div>
+      <div class="harga">Rp 210.000</div>
+      <button class="invest-btn">Invest</button>
+    </div>
+  </div>
+</div>
+
+<h1>p</h1>
+
+
+<!-- Popup Saldo Tidak Cukup -->
+<div id="popupSaldo">
+  <div class="popup-content">
+    <div class="loading"></div>
+    <span class="close-popup" id="closePopup">&times;</span>
+    <h3>Saldo Anda Tidak Mencukupi</h3>
+    <p>Segera Deposit terlebih dahulu.</p>
+  </div>
+</div>
+
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav">
+  <a href="ui.html"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
+  <a href="riwayat.html"><i class="fa-solid fa-exchange-alt"></i><span>Transaksi</span></a>
+  <a href="produk.html"><i class="fa-solid fa-box"></i><span>Produk</span></a>
+  <a href="order.html"><i class="fa-solid fa-list-check"></i><span>Order</span></a>
+  <a href="profile.html"><i class="fa-solid fa-user"></i><span>Akun</span></a>
+</nav>
+
+<script>
+// helper
+function $(id){return document.getElementById(id);}
+
+// Sidebar toggle
+const sidebar = $('sidebar');
+const overlay = $('overlay');
+$('openSidebar').onclick = ()=>{sidebar.classList.add('active'); overlay.classList.add('show');};
+$('closeSidebar').onclick = ()=>{sidebar.classList.remove('active'); overlay.classList.remove('show');};
+overlay.onclick = ()=>{sidebar.classList.remove('active'); overlay.classList.remove('show');};
+
+// Popup Invest
+const popupSaldo = $('popupSaldo');
+const closePopup = $('closePopup');
+document.body.addEventListener('click', e=>{
+  if(e.target.classList.contains('invest-btn')){
+    popupSaldo.style.display='flex';
+    popupSaldo.querySelector('.loading').style.display='block';
+    setTimeout(()=>{popupSaldo.querySelector('.loading').style.display='none';},700);
+  }
+});
+closePopup.onclick = ()=>{popupSaldo.style.display='none'; popupSaldo.querySelector('.loading').style.display='block';};
+popupSaldo.onclick = e=>{if(e.target===popupSaldo){popupSaldo.style.display='none'; popupSaldo.querySelector('.loading').style.display='block';}};
+</script>
+</body>
+</html>

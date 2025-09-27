@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Akun — UangKu</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --accent1:#16a085; --accent2:#2ece71; --bg:#f3faf6; --card:#fff;
+  --muted:#777; --shadow: 0 2px 8px rgba(0,0,0,.06);
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);}
+
+/* Topbar */
+.topbar{position:fixed;top:0;left:0;width:100%;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;z-index:2200;box-shadow:0 2px 6px rgba(0,0,0,.06);}
+.hamburger{font-size:24px;cursor:pointer;}
+.logo{height:34px}
+
+/* Overlay & Sidebar */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s ease;z-index:2100;}
+.overlay.show{opacity:1;visibility:visible;}
+.sidebar{position:fixed;top:0;left:0;height:100%;width:260px;background:var(--card);box-shadow:2px 0 12px rgba(0,0,0,.12);transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.9,.2,1);z-index:2200;overflow:auto;padding:20px 14px;}
+.sidebar.active{transform:translateX(0);}
+.close-btn{position:absolute;right:12px;top:12px;font-size:22px;cursor:pointer;color:#333;}
+.sidebar h3{color:var(--accent1);margin:6px 0 18px 4px;font-size:18px}
+.sidebar .menu{list-style:none;padding:0;margin:0}
+.sidebar .menu li{margin-bottom:10px}
+.sidebar .menu a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;color:#333;text-decoration:none;transition:background .12s,color .12s;}
+.sidebar .menu a i{width:22px;text-align:center}
+.sidebar .menu a:hover{background:var(--accent1);color:#fff}
+
+/* Konten Akun */
+.container{max-width:500px;margin:80px auto 60px auto;padding:0 15px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:20px;}
+.container h2{text-align:center;color:#16a085;margin-bottom:20px;}
+.account-info{margin-bottom:12px;}
+.account-info span{font-weight:600;}
+.account-info div{margin-top:4px;color:#333;}
+
+/* Bottom Navigation Bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 56px;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2));
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: 0 -2px 8px rgba(0,0,0,.1);
+  z-index: 2200;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+.bottom-nav a {flex:1;text-align:center;text-decoration:none;color:#fff;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:color .2s;}
+.bottom-nav a i { font-size:18px; margin-bottom:2px; }
+.bottom-nav a:hover, .bottom-nav a.active { color:#fff; }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <i class="fa-solid fa-bars hamburger" id="openSidebar"></i>
+  <img src="logo.png" alt="Logo" class="logo">
+</div>
+
+<!-- Overlay & Sidebar -->
+<div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <i class="fa-solid fa-xmark close-btn" id="closeSidebar"></i>
+  <h3>Menu</h3>
+  <ul class="menu">
+    <li><a href="ui.html"><i class="fa-solid fa-house"></i> Beranda</a></li>
+    <li><a href="profile.html"><i class="fa-solid fa-user"></i> Profil</a></li>
+    <li><a href="riwayat.html"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</a></li>
+    <li><a href="bonus.html"><i class="fa-solid fa-gift"></i> Bonus Harian</a></li>
+    <li><a href="deposit.html"><i class="fa-solid fa-circle-arrow-down"></i> Deposit</a></li>
+    <li><a href="withdraw.html"><i class="fa-solid fa-circle-arrow-up"></i> Withdraw</a></li>
+    <li><hr style="border:none;border-top:1px solid #eee;margin:10px 0"></li>
+    <li><a href="masuk.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+  </ul>
+</aside>
+
+
+<!-- Konten Akun -->
+<div class="container">
+  <h2>Informasi Akun</h2>
+  <div class="account-info">
+    <span>Username:</span>
+    <div id="username">-</div>
+  </div>
+  <div class="account-info">
+    <span>Saldo:</span>
+    <div id="saldo">-</div>
+  </div>
+  <div class="account-info">
+    <span>Level:</span>
+    <div id="level">-</div>
+  </div>
+  <div class="account-info">
+    <span>No. Telepon:</span>
+    <div id="phone">-</div>
+  </div>
+  <div class="account-info">
+    <span>Email:</span>
+    <div id="email">-</div>
+  </div>
+</div>
+
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav">
+  <a href="ui.html"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
+  <a href="riwayat.html"><i class="fa-solid fa-exchange-alt"></i><span>Transaksi</span></a>
+  <a href="produk.html"><i class="fa-solid fa-box"></i><span>Produk</span></a>
+  <a href="order.html"><i class="fa-solid fa-list-check"></i><span>Order</span></a>
+  <a href="profile.html"><i class="fa-solid fa-user"></i><span>Akun</span></a>
+</nav>
+
+<script>
+// Sidebar toggle
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+document.getElementById('openSidebar').onclick = ()=>{sidebar.classList.add('active'); overlay.classList.add('show');};
+document.getElementById('closeSidebar').onclick = ()=>{sidebar.classList.remove('active'); overlay.classList.remove('show');};
+overlay.onclick = ()=>{sidebar.classList.remove('active'); overlay.classList.remove('show');};
+
+// Ambil data akun dari localStorage (kecuali saldo selalu 0)
+document.getElementById('username').textContent = localStorage.getItem('username') || 'Pengguna';
+document.getElementById('saldo').textContent = 'Rp 0'; // saldo tetap 0
+document.getElementById('level').textContent = localStorage.getItem('level') || 'Pemula';
+document.getElementById('phone').textContent = localStorage.getItem('phone') || '-';
+document.getElementById('email').textContent = localStorage.getItem('email') || '-';
+</script>
+</body>
+</html>
